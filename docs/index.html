@@ -46,7 +46,7 @@ textarea{resize:vertical;min-height:76px}
 [hidden]{display:none!important}
 .muted{color:var(--muted)}.soft{color:var(--soft)}
 .num{font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:calc(11px + var(--st)) 16px 11px;background:rgba(10,26,47,.84);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(56,189,248,.22)}
+header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:calc(11px + var(--st)) 16px 11px;background:rgba(10,26,47,.84);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(56,189,248,.22)}
 .brand{display:flex;align-items:center;gap:11px;min-width:0}
 .mark{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:19px;background:linear-gradient(135deg,var(--ice),var(--aurora));color:#062033;box-shadow:0 8px 24px rgba(56,189,248,.3)}
 .brand h1{margin:0;font-size:19px;letter-spacing:.02em}
@@ -62,6 +62,8 @@ header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px
 .btn.primary:active{transform:translateY(1px)}
 .btn.danger{color:var(--danger);border-color:rgba(251,113,133,.4)}
 .btn.ghost{background:rgba(18,48,79,.7)}
+.btn.help{background:linear-gradient(100deg,rgba(94,234,212,.22),rgba(56,189,248,.22));border-color:rgba(94,234,212,.45);color:var(--snow)}
+.btn.help:hover{border-color:var(--aurora)}
 .banner{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:12px 16px 0;padding:12px 14px;border-radius:14px;font-size:13px;color:var(--soft);background:rgba(94,234,212,.1);border:1px solid rgba(94,234,212,.34)}
 .banner.act{background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.45)}
 main{width:min(1080px,100%);margin:0 auto;padding:16px 16px calc(46px + var(--sb))}
@@ -129,7 +131,7 @@ select{appearance:none}
 .seg button.on{background:linear-gradient(100deg,var(--snow),var(--ice2));color:#062033;font-weight:800}
 input[type=range]{padding:0;border:0;background:none}
 .snack{position:fixed;left:50%;bottom:calc(18px + var(--sb));transform:translateX(-50%);z-index:90;display:flex;gap:14px;align-items:center;max-width:calc(100% - 28px);padding:12px 16px;border-radius:14px;background:#08192C;border:1px solid rgba(56,189,248,.42);box-shadow:var(--shadow)}
-.toast{position:fixed;right:16px;top:calc(72px + var(--st));z-index:99;max-width:calc(100% - 32px);padding:12px 15px;border-radius:13px;background:#08192C;border:1px solid rgba(94,234,212,.5);box-shadow:var(--shadow);animation:rise .2s ease}
+.toast{position:fixed;right:16px;top:calc(72px + var(--st));z-index:120;max-width:calc(100% - 32px);padding:12px 15px;border-radius:13px;background:#08192C;border:1px solid rgba(94,234,212,.5);box-shadow:var(--shadow);animation:rise .2s ease}
 .modal{position:fixed;inset:0;z-index:96;display:none}
 .modal.open{display:block}
 .modal::before{content:"";position:absolute;inset:0;background:rgba(4,12,24,.78);backdrop-filter:blur(6px)}
@@ -137,6 +139,46 @@ input[type=range]{padding:0;border:0;background:none}
 .modal ol{margin:8px 0 14px;padding-left:20px;color:var(--soft);font-size:13px}
 .modal li{margin:6px 0}
 .code{background:rgba(8,22,40,.8);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:12px;word-break:break-all;font-family:ui-monospace,Menlo,monospace;color:var(--ice2)}
+
+/* ===== ИНСТРУКЦИЯ ===== */
+.hp{position:fixed;inset:0;z-index:110;display:none}
+.hp.open{display:block}
+.hp::before{content:"";position:absolute;inset:0;background:rgba(4,12,24,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.hp-panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(880px,calc(100% - 24px));height:min(92vh,900px);
+  display:flex;flex-direction:column;overflow:hidden;border-radius:22px;border:1px solid var(--line);
+  background:linear-gradient(180deg,#12304F,#0B1F35);box-shadow:0 30px 70px rgba(2,10,22,.6);animation:hpIn .24s ease}
+@keyframes hpIn{from{opacity:0;transform:translate(-50%,-46%) scale(.98)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.hp-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:calc(16px + var(--st)) 18px 12px;border-bottom:1px solid var(--line);background:rgba(10,26,47,.6)}
+.hp-top h2{margin:0;font-size:20px;flex:1;min-width:140px}
+.hp-top h2 small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:3px}
+.hp-nav{padding:12px 18px;border-bottom:1px solid var(--line);background:rgba(8,22,40,.35)}
+.hp-nav .chips{margin-top:10px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;scrollbar-width:thin}
+.hp-nav .chip{white-space:nowrap;flex:0 0 auto}
+.hp-body{flex:1;overflow-y:auto;padding:16px 18px calc(24px + var(--sb));scroll-behavior:smooth}
+.hp-sec{scroll-margin-top:14px;margin-bottom:12px;border:1px solid var(--line);border-radius:15px;background:rgba(8,22,40,.42);overflow:hidden;animation:rise .25s ease both}
+.hp-sec>summary{cursor:pointer;padding:14px 16px;font-weight:800;font-size:15px;list-style:none;display:flex;align-items:center;gap:10px}
+.hp-sec>summary::-webkit-details-marker{display:none}
+.hp-sec>summary::before{content:"▸";color:var(--ice2);transition:transform .2s;flex:0 0 auto}
+.hp-sec[open]>summary::before{transform:rotate(90deg)}
+.hp-sec>summary .ic{font-size:17px}
+.hp-in{padding:0 16px 16px;font-size:14px;line-height:1.7;color:var(--soft)}
+.hp-in h4{margin:16px 0 7px;font-size:12px;color:var(--ice2);letter-spacing:.09em;text-transform:uppercase}
+.hp-in ol,.hp-in ul{margin:8px 0;padding-left:20px}
+.hp-in li{margin:6px 0}
+.hp-in p{margin:8px 0}
+.hp-in b{color:var(--snow)}
+.hp-in code{background:rgba(8,22,40,.85);border:1px solid var(--line);border-radius:7px;padding:2px 7px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--ice2);word-break:break-all}
+.hp-note{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:rgba(94,234,212,.1);border:1px solid rgba(94,234,212,.32);font-size:13px;line-height:1.6}
+.hp-warn{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.34)}
+.hp-steps{counter-reset:hs;list-style:none;padding:0;margin:12px 0 0}
+.hp-steps li{counter-increment:hs;position:relative;padding:0 0 0 40px;margin-bottom:11px}
+.hp-steps li::before{content:counter(hs);position:absolute;left:0;top:0;width:27px;height:27px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:13px;background:linear-gradient(135deg,var(--ice),var(--aurora));color:#062033}
+.hp-empty{padding:30px 12px;text-align:center;color:var(--muted)}
+.hp-foot{padding:12px 18px calc(14px + var(--sb));border-top:1px solid var(--line);background:rgba(10,26,47,.6);display:flex;gap:9px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+@media(max-width:700px){
+  .hp-panel{left:0;top:0;transform:none;width:100%;height:100%;border-radius:0;border:0;animation:hpUp .24s ease}
+  @keyframes hpUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+}
 @media(max-width:900px){
   .cols{grid-template-columns:1fr}
   .toolbar{grid-template-columns:1fr 1fr}
@@ -150,8 +192,26 @@ input[type=range]{padding:0;border:0;background:none}
   .log{grid-template-columns:auto 1fr}
   .log-actions{grid-column:1/-1;flex-direction:row}
   .brand p{display:none}
+  .hactions .btn span.lbl{display:none}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hp-body{scroll-behavior:auto}}
+@media print{
+  body>*:not(.hp){display:none!important}
+  body::before,body::after{display:none!important}
+  body{background:#fff;color:#000}
+  .hp{position:static;display:block!important}
+  .hp::before{display:none}
+  .hp-panel{position:static;transform:none;width:auto;height:auto;border:0;box-shadow:none;background:#fff;color:#000}
+  .hp-top,.hp-nav,.hp-foot{display:none!important}
+  .hp-body{overflow:visible;padding:0}
+  .hp-sec{border:1px solid #bbb;background:#fff;break-inside:avoid}
+  .hp-sec>summary{color:#000}
+  .hp-sec>summary::before{display:none}
+  .hp-in,.hp-in b{color:#000}
+  .hp-in h4{color:#0A5}
+  .hp-note{border:1px solid #bbb;background:#f4f4f4;color:#000}
+  .hp-in code{border:1px solid #bbb;background:#f4f4f4;color:#000}
+}
 </style>
 </head>
 <body>
@@ -162,6 +222,7 @@ input[type=range]{padding:0;border:0;background:none}
     <div><h1>СкайЖурнал</h1><p>лыжный дневник · сезон и серия дней</p></div>
   </div>
   <div class="hactions">
+    <button class="btn help small" id="helpBtn" title="Инструкция">❔ <span class="lbl">Инструкция</span></button>
     <button class="icon-btn" id="soundBtn" aria-pressed="true" title="Звук">🔔</button>
     <button class="btn ghost small" id="installBtn">Установить</button>
   </div>
@@ -170,6 +231,14 @@ input[type=range]{padding:0;border:0;background:none}
 <div class="banner" id="iosBanner" hidden>
   <span>iPhone: «Поделиться» → «На экран “Домой”» — иконка появится на рабочем столе.</span>
   <button class="icon-btn" id="dismissBanner" aria-label="Скрыть">✕</button>
+</div>
+
+<div class="banner act" id="helpBanner" hidden>
+  <span>Впервые здесь? Открой инструкцию — там всё по шагам.</span>
+  <div class="row">
+    <button class="btn small primary" id="helpBannerBtn">Открыть</button>
+    <button class="icon-btn" id="helpBannerClose" aria-label="Скрыть">✕</button>
+  </div>
 </div>
 
 <div class="banner act" id="clipBanner" hidden>
@@ -283,7 +352,10 @@ input[type=range]{padding:0;border:0;background:none}
         </div>
 
         <div class="list" id="list"></div>
-        <div class="empty-state" id="empty" hidden>Пока пусто. Добавь тренировку, забери данные или импортируй GPX.</div>
+        <div class="empty-state" id="empty" hidden>
+          Пока пусто. Добавь тренировку, забери данные или импортируй GPX.<br>
+          <button class="btn small ghost" id="emptyHelp" style="margin-top:12px">❔ Как пользоваться</button>
+        </div>
       </section>
     </div>
   </div>
@@ -343,7 +415,6 @@ input[type=range]{padding:0;border:0;background:none}
       <h2 style="margin:0;font-size:19px">Команда для «Здоровья»</h2>
       <button class="icon-btn" id="closeSetup" aria-label="Закрыть">✕</button>
     </div>
-
     <p class="soft" style="font-size:13px;margin:0 0 8px"><b>Вариант А — буфер обмена (рекомендую).</b> Работает с установленным приложением.</p>
     <ol>
       <li>Открой приложение <b>Команды</b> → «+» → назови «Лыжи в журнал».</li>
@@ -357,9 +428,7 @@ input[type=range]{padding:0;border:0;background:none}
     <div class="code" id="tplLine">ДАТА|КМ|МИН|skate</div>
     <div class="datarow"><button class="btn small" id="copyTpl">Скопировать шаблон</button></div>
     <p class="muted" style="font-size:11px;margin:8px 0 0">Разделитель — вертикальная черта «|». КМ в километрах, МИН — целые минуты. Несколько строк = несколько тренировок.</p>
-
     <hr style="border:0;border-top:1px solid var(--line);margin:16px 0"/>
-
     <p class="soft" style="font-size:13px;margin:0 0 8px"><b>Вариант Б — ссылка.</b> Работает, когда открываешь журнал в Safari.</p>
     <ol>
       <li>В той же команде вместо «Скопировать» добавь <b>«Текст»</b> со ссылкой ниже.</li>
@@ -368,18 +437,268 @@ input[type=range]{padding:0;border:0;background:none}
     </ol>
     <div class="code" id="tplUrl">—</div>
     <div class="datarow"><button class="btn small" id="copyUrl">Скопировать начало ссылки</button></div>
-
     <hr style="border:0;border-top:1px solid var(--line);margin:16px 0"/>
     <p class="soft" style="font-size:13px;margin:0 0 6px"><b>Чтобы совсем без рук:</b> Команды → вкладка <b>Автоматизация</b> → «+» → «Время суток» (например 21:00, ежедневно) → действие «Запустить команду» → выбери свою команду → отключи «Спрашивать до запуска».</p>
     <button class="btn primary" id="closeSetup2" style="width:100%;margin-top:12px">Готово</button>
   </div>
 </div>
 
+<!-- ================= ИНСТРУКЦИЯ ================= -->
+<div class="hp" id="help" aria-hidden="true">
+  <div class="hp-panel" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+
+    <div class="hp-top">
+      <h2 id="helpTitle">Инструкция<small>всё о СкайЖурнале · работает офлайн</small></h2>
+      <div class="row">
+        <button class="btn small ghost" id="helpExpand">Раскрыть всё</button>
+        <button class="icon-btn" id="helpClose" aria-label="Закрыть инструкцию">✕</button>
+      </div>
+    </div>
+
+    <div class="hp-nav">
+      <label class="search"><span aria-hidden="true">⌕</span><input id="helpSearch" type="search" placeholder="Поиск по инструкции: буфер, GPX, серия, перенос…" aria-label="Поиск по инструкции"/></label>
+      <div class="chips" id="helpChips">
+        <button class="chip on" data-go="h-start">🚀 Старт</button>
+        <button class="chip" data-go="h-install">📲 Установка</button>
+        <button class="chip" data-go="h-add">✍️ Запись</button>
+        <button class="chip" data-go="h-stats">📊 Статистика</button>
+        <button class="chip" data-go="h-cal">📅 Календарь</button>
+        <button class="chip" data-go="h-list">📋 Список</button>
+        <button class="chip" data-go="h-health">⌚ Здоровье</button>
+        <button class="chip" data-go="h-gpx">📡 GPX</button>
+        <button class="chip" data-go="h-move">🔄 Перенос</button>
+        <button class="chip" data-go="h-faq">❓ Вопросы</button>
+      </div>
+    </div>
+
+    <div class="hp-body" id="helpBody">
+
+      <details class="hp-sec" id="h-start" open>
+        <summary><span class="ic">🚀</span> Быстрый старт — три шага</summary>
+        <div class="hp-in">
+          <ol class="hp-steps">
+            <li><b>Поставь приложение на телефон.</b> iPhone: Safari → «Поделиться» → «На экран “Домой”» → «Добавить». Android: Chrome → три точки → «Установить приложение».</li>
+            <li><b>Убери примеры.</b> При первом запуске внутри лежат три записи с пометкой «пример». Нажми <b>«Убрать примеры»</b> вверху — журнал станет чистым.</li>
+            <li><b>Запиши первую тренировку.</b> Нажми <b>«+ Тренировка»</b>, впиши километры и минуты, выбери стиль, сохрани. День сразу подсветится в календаре.</li>
+          </ol>
+          <div class="hp-note">Регистрация не нужна. Интернет нужен только один раз — чтобы приложение открылось впервые. Дальше оно работает офлайн.</div>
+        </div>
+      </details>
+
+      <details class="hp-sec" id="h-install">
+        <summary><span class="ic">📲</span> Установка на телефон подробно</summary>
+        <div class="hp-in">
+          <h4>iPhone</h4>
+          <ol>
+            <li>Открой ссылку в <b>Safari</b> — именно Safari, не Chrome.</li>
+            <li>Нажми <b>«Поделиться»</b> — квадрат со стрелкой вверх внизу экрана.</li>
+            <li>Прокрути список и выбери <b>«На экран “Домой”»</b>.</li>
+            <li>Нажми <b>«Добавить»</b>.</li>
+          </ol>
+          <h4>Android</h4>
+          <ol>
+            <li>Открой ссылку в Chrome.</li>
+            <li>Нажми три точки справа вверху.</li>
+            <li>Выбери <b>«Установить приложение»</b> или <b>«Добавить на главный экран»</b>.</li>
+          </ol>
+          <p>На рабочем столе появится иконка с лыжнёй. Открывай её как обычное приложение — адресная строка браузера больше не показывается.</p>
+          <div class="hp-note hp-warn">Если журнал открыт внутри рамки на чужом сайте, установка не сработает. Открой его на весь экран или в новой вкладке.</div>
+        </div>
+      </details>
+
+      <details class="hp-sec" id="h-add">
+        <summary><span class="ic">✍️</span> Как записать тренировку</summary>
+        <div class="hp-in">
+          <ol>
+            <li>Нажми <b>«+ Тренировка»</b>.</li>
+            <li><b>Дата</b> подставляется сегодняшняя. Нажми на поле, чтобы выбрать другой день.</li>
+            <li><b>Дистанция, км</b> — можно с дробью: <code>8.5</code> или <code>8,5</code>.</li>
+            <li><b>Время, минут</b> — целое число, например <code>75</code>.</li>
+            <li><b>Стиль</b> — Классика, Конёк или Другое.</li>
+            <li><b>Погода</b> — свободный текст: «−5, снег, ветер».</li>
+            <li><b>Ощущения</b> — ползунок от «Тяжело» до «Огонь».</li>
+            <li><b>Заметки</b> — трасса, смазка, что получилось.</li>
+            <li>Нажми <b>«Сохранить»</b>.</li>
+          </ol>
+          <div class="hp-note">Достаточно заполнить <b>хотя бы одно</b> из двух: километры или минуты. Остальное — по желанию. Отрицательные числа приложение не примет.</div>
+          <h4>Редактирование и удаление</h4>
+          <ul>
+            <li>Нажми на карточку или на <b>✎</b> — откроется та же форма с заполненными полями.</li>
+            <li><b>🗑</b> — удалить. Внизу появится <b>«Отменить»</b> — запись вернётся.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="hp-sec" id="h-stats">
+        <summary><span class="ic">📊</span> Главный экран и статистика</summary>
+        <div class="hp-in">
+          <ul>
+            <li><b>км за сезон</b> — большая цифра слева.</li>
+            <li><b>тренировок</b> — сколько выходов за сезон.</li>
+            <li><b>на снегу</b> — суммарные часы и минуты.</li>
+            <li><b>🔥 Серия</b> — сколько дней подряд есть тренировки.</li>
+            <li><b>Всего</b> — километры за всё время, вне сезона.</li>
+          </ul>
+          <h4>Как считается сезон</h4>
+          <p>Сезон длится <b>с 1 октября по 30 апреля</b>. Например, сезон 2026/27 — это 01.10.2026 – 30.04.2027. Летние записи не пропадают: они видны в списке и в счётчике «Всего».</p>
+          <h4>Как считается серия</h4>
+          <p>Серия — это дни подряд с хотя бы одной тренировкой. Если сегодня ещё не было записи, серия считается до вчерашнего дня — чтобы утренняя проверка не обнуляла твой прогресс.</p>
+        </div>
+      </details>
+
+      <details class="hp-sec" id="h-cal">
+        <summary><span class="ic">📅</span> Календарь</summary>
+        <div class="hp-in">
+          <ul>
+            <li>Дни с тренировками залиты <b>голубым</b>.</li>
+            <li>Сегодняшний день обведён бирюзовой рамкой.</li>
+            <li><b>Нажми на день</b> — список покажет только его записи. Повторное нажатие снимает фильтр.</li>
+            <li>Стрелки <code>‹</code> и <code>›</code> листают месяцы.</li>
+            <li><b>«Показать все»</b> возвращает полный список.</li>
+          </ul>
+          <div class="hp-note">Когда выбран день, новая тренировка автоматически получит эту дату — удобно вписывать пропущенные дни.</div>
+        </div>
+      </details>
+
+      <details class="hp-sec" id="h-list">
+        <summary><span class="ic">📋</span> Список: поиск, сортировка, фильтры</summary>
+        <div class="hp-in">
+          <h4>Поиск и фильтры</h4>
+          <ul>
+            <li><b>Поиск</b> ищет по заметкам, погоде, стилю и дате.</li>
+            <li><b>Чипы</b> Все / Классика / Конёк / Другое — фильтр по стилю.</li>
+            <li><b>Сортировка</b>: по дате, по дистанции, по времени, вручную.</li>
+          </ul>
+          <h4>Ручной порядок</h4>
+          <p>Выбери сортировку <b>«Вручную»</b> — слева у карточек появится точка <code>⋮</code>. Тяни за неё и расставляй записи как удобно. Порядок сохраняется.</p>
+          <h4>Несколько записей сразу</h4>
+          <p>Нажми <b>«Выбрать»</b>, отметь нужные карточки галочками и удали одной кнопкой. Отмена удаления вернёт все записи разом.</p>
+          <h4>Свои виды</h4>
+          <p>Настроил поиск + фильтр + сортировку? Нажми <b>«Сохранить вид»</b> и задай имя. Потом выбирай его в списке <b>«Мои виды»</b>. Ненужный вид удаляется кнопкой «Удалить вид».</p>
+          <h4>Что показывают карточки</h4>
+          <ul>
+            <li>Дата и стиль, пометки «пример», «авто» или «GPX».</li>
+            <li>Километры, время и <b>темп</b> — минуты на километр.</li>
+            <li>Ощущения, погода и заметка.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="hp-sec" id="h-health">
+        <summary><span class="ic">⌚</span> iPhone + Apple Watch: автоимпорт</summary>
+        <div class="hp-in">
+          <p>iPhone не разрешает сайтам читать «Здоровье» напрямую. Обходной путь — встроенное приложение <b>«Команды»</b>: оно достаёт дистанцию и кладёт её в буфер обмена, а журнал забирает одной кнопкой.</p>
+          <h4>Настройка один раз</h4>
+          <ol>
+            <li>Открой <b>«Команды»</b> → <b>+</b>, назови «Лыжи в журнал».</li>
+            <li>Добавь <b>«Найти образцы здоровья»</b>. Тип — дистанция лыж; если её нет, возьми «Дистанция: ходьба и бег». Фильтр: дата начала — сегодня.</li>
+            <li>Добавь <b>«Вычислить статистику»</b> → операция <b>Сумма</b>.</li>
+            <li>Добавь <b>«Форматировать дату»</b> → формат «Свой» → <code>yyyy-MM-dd</code>.</li>
+            <li>Добавь действие <b>«Текст»</b> и вставь переменные через вертикальную черту.</li>
+            <li>Добавь <b>«Скопировать в буфер обмена»</b>.</li>
+            <li>По желанию — <b>«Открыть приложение»</b> → СкайЖурнал.</li>
+          </ol>
+          <div class="code" id="helpTpl">ДАТА|КМ|МИН|skate</div>
+          <div class="datarow">
+            <button class="btn small" id="helpCopyTpl">Скопировать шаблон</button>
+            <button class="btn small" id="helpCopyUrl">Скопировать начало ссылки</button>
+          </div>
+          <p style="font-size:12px" class="muted">КМ — километры, МИН — целые минуты. Вместо слов подставь переменные из предыдущих действий. Несколько строк = несколько тренировок. Десятичная запятая допустима.</p>
+          <h4>Как пользоваться</h4>
+          <p>После катания запусти команду, открой журнал и нажми <b>«📥 Забрать из буфера»</b>. Safari спросит разрешение на вставку — разреши. Запись появится сама.</p>
+          <h4>Чтобы команда запускалась сама</h4>
+          <p>Команды → <b>Автоматизация</b> → «+» → <b>Время суток</b> (например 21:00, ежедневно) → «Запустить команду» → выбери свою → выключи <b>«Спрашивать до запуска»</b>.</p>
+          <h4>Вариант со ссылкой</h4>
+          <p>Если открываешь журнал в Safari, команда может вместо буфера собрать ссылку и открыть её. Начало ссылки:</p>
+          <div class="code" id="helpUrl">—</div>
+          <p style="font-size:12px" class="muted">После него допиши <code>ДАТА|КМ|МИН|skate</code> переменными и добавь действие «Открыть URL-адреса».</p>
+          <div class="hp-note">Повторы не создаются: если такая тренировка уже есть — совпали дата, километры и минуты — приложение её пропустит и сообщит об этом.</div>
+        </div>
+      </details>
+
+      <details class="hp-sec" id="h-gpx">
+        <summary><span class="ic">📡</span> Импорт GPX — дистанция без ручного ввода</summary>
+        <div class="hp-in">
+          <p>Подходит для Garmin, Strava, Komoot, Suunto, Polar и любых часов, умеющих выгружать трек.</p>
+          <ol>
+            <li>Выгрузи тренировку в формате <b>GPX</b> из своего приложения.</li>
+            <li>В журнале нажми <b>«📡 Импорт GPX»</b>.</li>
+            <li>Выбери файл.</li>
+          </ol>
+          <p>Откроется форма, где уже заполнено:</p>
+          <ul>
+            <li><b>дистанция</b> — сумма расстояний между точками маршрута;</li>
+            <li><b>время</b> — разница между первой и последней меткой времени;</li>
+            <li><b>дата</b> — день первой точки трека;</li>
+            <li><b>заметка</b> — имя файла.</li>
+          </ul>
+          <p>Останется выбрать стиль и нажать «Сохранить».</p>
+          <div class="hp-note hp-warn">Если в файле нет точек маршрута, приложение честно скажет об этом. Иногда трек выгружается в формате FIT или TCX — нужен именно GPX.</div>
+        </div>
+      </details>
+
+      <details class="hp-sec" id="h-move">
+        <summary><span class="ic">🔄</span> Перенос на другое устройство и копия</summary>
+        <div class="hp-in">
+          <p>Записи хранятся на том устройстве, где ты их создал. Чтобы перенести на новый телефон или посмотреть на компьютере:</p>
+          <ol>
+            <li>На старом устройстве нажми <b>«Выгрузить JSON»</b>.</li>
+            <li>Отправь файл себе — в Telegram, на почту или в облако.</li>
+            <li>На новом устройстве нажми <b>«Загрузить JSON»</b> и выбери файл.</li>
+          </ol>
+          <p>Записи <b>объединяются</b>, а не заменяются: одинаковые не задвоятся, новые добавятся.</p>
+          <div class="hp-note hp-warn">Если очистить данные браузера или удалить ярлык вместе с данными сайта, записи пропадут. Раз в месяц делай «Выгрузить JSON» — это твоя резервная копия.</div>
+        </div>
+      </details>
+
+      <details class="hp-sec" id="h-faq">
+        <summary><span class="ic">❓</span> Частые вопросы</summary>
+        <div class="hp-in">
+          <h4>Нужен ли интернет?</h4>
+          <p>Только при первом открытии. Дальше приложение работает офлайн — в лесу, в горах, в самолёте.</p>
+          <h4>Куда уходят мои данные?</h4>
+          <p>Никуда. Нет сервера, нет аккаунта, нет аналитики. Всё лежит в памяти твоего браузера на этом устройстве.</p>
+          <h4>Почему нельзя читать «Здоровье» автоматически?</h4>
+          <p>Apple запрещает сайтам прямой доступ к HealthKit. Полностью фоновый импорт возможен только у нативного приложения из App Store. Мост через «Команды» — самый близкий вариант без установки лишних программ.</p>
+          <h4>Кнопка «Забрать из буфера» ничего не делает</h4>
+          <p>Safari требует разрешения на вставку. Нажми кнопку ещё раз и подтверди вставку. Если буфер пуст — сначала запусти команду.</p>
+          <h4>Как выключить звук?</h4>
+          <p>Кнопка 🔔 в шапке. Она превращается в 🔕 — звуки действий отключены.</p>
+          <h4>Записал не то — что делать?</h4>
+          <p>Нажми на карточку, поправь и сохрани. Или удали и нажми «Отменить» внизу.</p>
+          <h4>Можно пользоваться на компьютере?</h4>
+          <p>Да. Открой ту же ссылку в браузере — интерфейс подстроится под широкий экран. Записи будут отдельные, переносить их можно через JSON.</p>
+          <h4>Что значат пометки на карточках?</h4>
+          <ul>
+            <li><b>пример</b> — демо-запись, удаляется кнопкой «Убрать примеры»;</li>
+            <li><b>авто</b> — пришло из «Команд» или по ссылке;</li>
+            <li><b>GPX</b> — посчитано из трека.</li>
+          </ul>
+        </div>
+      </details>
+
+      <div class="hp-empty" id="helpEmpty" hidden>Ничего не нашлось. Попробуй другое слово — например «буфер», «GPX», «серия» или «перенос».</div>
+    </div>
+
+    <div class="hp-foot">
+      <span class="muted" style="font-size:12px">Хорошего сезона и ровной лыжни 🎿</span>
+      <div class="row">
+        <button class="btn small" id="helpCopy">Скопировать текстом</button>
+        <button class="btn small" id="helpPrint">Печать</button>
+        <button class="btn small primary" id="helpClose2">Закрыть</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+<!-- ================= /ИНСТРУКЦИЯ ================= -->
+
 <script>
 (() => {
 "use strict";
 
 const KEY = "skyjournal.v2";
+const APP_URL = "https://garryhalg.github.io/ski-journal/";
 const $ = (id) => document.getElementById(id);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const uid = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : "id" + Date.now() + Math.random().toString(16).slice(2));
@@ -401,7 +720,7 @@ let cal = { y: new Date().getFullYear(), m: new Date().getMonth() + 1 };
 let dayFilter = null, styleFilter = "all", selectMode = false;
 let selected = new Set(), editingId = null, formStyle = "classic";
 let undoFn = null, snackTimer = null, audioCtx = null, drag = null, deferredPrompt = null;
-let freshIds = new Set();
+let freshIds = new Set(), lastFocus = null;
 
 /* ---------- данные ---------- */
 function seedLogs() {
@@ -425,11 +744,12 @@ function load() {
         views: Array.isArray(p.views) ? p.views : [],
         autoStyle: p.autoStyle || "classic",
         autoCheck: !!p.autoCheck,
-        lastImport: p.lastImport || 0
+        lastImport: p.lastImport || 0,
+        helpSeen: !!p.helpSeen
       };
     }
   } catch (e) {}
-  return { logs: seedLogs(), sound: true, sort: "date", views: [], autoStyle: "classic", autoCheck: false, lastImport: 0 };
+  return { logs: seedLogs(), sound: true, sort: "date", views: [], autoStyle: "classic", autoCheck: false, lastImport: 0, helpSeen: false };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast("Не удалось сохранить данные"); } }
 function ensureOrder() {
@@ -512,7 +832,8 @@ async function copyText(text) {
   try { await navigator.clipboard.writeText(text); toast("Скопировано"); }
   catch (e) {
     const ta = document.createElement("textarea");
-    ta.value = text; document.body.appendChild(ta); ta.select();
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
     try { document.execCommand("copy"); toast("Скопировано"); } catch (x) { toast("Скопируй вручную"); }
     ta.remove();
   }
@@ -526,6 +847,7 @@ function render() {
   $("soundBtn").textContent = S.sound ? "🔔" : "🔕";
   $("soundBtn").setAttribute("aria-pressed", String(S.sound));
   $("sortSel").value = S.sort;
+  $("helpBanner").hidden = S.helpSeen;
 }
 function renderStats() {
   const s = stats();
@@ -543,6 +865,8 @@ function renderAuto() {
     ? `Последний автоимпорт: ${new Date(S.lastImport).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`
     : "Автоимпорт ещё не запускался.";
   $("tplUrl").textContent = baseUrl() + "#add=";
+  $("helpUrl").textContent = baseUrl() + "#add=";
+  $("helpTpl").textContent = "ДАТА|КМ|МИН|" + S.autoStyle;
 }
 function renderCal() {
   $("calTitle").textContent = `${MONTHS[cal.m - 1]} ${cal.y}`;
@@ -669,7 +993,7 @@ function keyOf(l) { return `${l.date}|${(+l.km || 0).toFixed(2)}|${Math.round(+l
 function normDate(v) {
   const s = String(v ?? "").trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) { const d = fromISO(s); return isNaN(d) ? null : s; }
-  let m = s.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/);
+  const m = s.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/);
   if (m) return `${m[3]}-${pad(+m[2])}-${pad(+m[1])}`;
   const d = new Date(s);
   return isNaN(d) ? null : iso(d);
@@ -724,7 +1048,7 @@ function reportImport(res) {
     toast(`Добавлено: ${res.added}${res.skipped ? `, пропущено: ${res.skipped}` : ""}`);
     snack(`Импорт: ${res.added} записей`, null);
   } else {
-    toast(res.skipped ? "Новых нет — такие записи уже есть" : "Не распознал данные. Проверь шаблон в настройке.");
+    toast(res.skipped ? "Новых нет — такие записи уже есть" : "Не распознал данные. Загляни в инструкцию, раздел «Здоровье».");
   }
 }
 async function fromClipboard() {
@@ -823,6 +1147,142 @@ function applyView(id) {
   save(); render();
 }
 
+/* ---------- ИНСТРУКЦИЯ ---------- */
+const MANUAL_TEXT = `СКАЙЖУРНАЛ — лыжный дневник
+Открыть: ${APP_URL}
+
+БЫСТРЫЙ СТАРТ
+1. Поставь на телефон. iPhone: Safari → Поделиться → На экран «Домой» → Добавить.
+   Android: Chrome → три точки → Установить приложение.
+2. Нажми «Убрать примеры» — журнал станет чистым.
+3. Нажми «+ Тренировка», впиши километры и минуты, выбери стиль, сохрани.
+
+УСТАНОВКА ПОДРОБНО
+iPhone: открой ссылку именно в Safari, нажми «Поделиться» (квадрат со стрелкой),
+выбери «На экран "Домой"», нажми «Добавить».
+Android: открой ссылку в Chrome, три точки справа вверху,
+«Установить приложение» или «Добавить на главный экран».
+После этого открывай иконку с лыжнёй как обычное приложение.
+
+ЗАПИСЬ ТРЕНИРОВКИ
+Дата подставляется сегодняшняя, можно выбрать другую.
+Дистанция в км — допустима запятая или точка. Время в минутах — целое.
+Стиль: Классика / Конёк / Другое.
+Погода, ощущения ползунком и заметки — по желанию.
+Достаточно заполнить хотя бы километры или минуты.
+Редактирование — нажатие на карточку или карандаш. Удаление — корзина,
+внизу появится «Отменить», запись вернётся.
+
+СТАТИСТИКА
+Сезон считается с 1 октября по 30 апреля.
+Показываются: км за сезон, число тренировок, часы на снегу,
+серия дней подряд и километры за всё время.
+Серия — дни подряд с тренировкой; если сегодня ещё нет записи,
+считается до вчерашнего дня.
+
+КАЛЕНДАРЬ
+Дни с тренировками подсвечены голубым, сегодняшний обведён.
+Нажми на день — список покажет только его. Повторное нажатие снимает фильтр.
+Стрелки листают месяцы. «Показать все» возвращает полный список.
+Если выбран день, новая тренировка получит эту дату.
+
+СПИСОК
+Поиск по заметкам, погоде, стилю и дате.
+Фильтры: Все / Классика / Конёк / Другое.
+Сортировка: по дате, дистанции, времени или вручную.
+В режиме «Вручную» карточки перетаскиваются за точку.
+Кнопка «Выбрать» включает множественный выбор и удаление.
+«Сохранить вид» запоминает набор фильтров, потом выбирай в «Мои виды».
+На карточке показывается темп — минуты на километр.
+
+АВТОИМПОРТ НА IPHONE ЧЕРЕЗ «КОМАНДЫ»
+iPhone не даёт сайтам читать «Здоровье» напрямую, поэтому:
+1. Открой «Команды» → плюс, назови «Лыжи в журнал».
+2. Действие «Найти образцы здоровья»: тип — дистанция лыж
+   (если нет — «Дистанция: ходьба и бег»), фильтр даты — сегодня.
+3. Действие «Вычислить статистику» → Сумма.
+4. Действие «Форматировать дату» → Свой → yyyy-MM-dd.
+5. Действие «Текст»: переменные через вертикальную черту —
+   ДАТА|КМ|МИН|skate
+6. Действие «Скопировать в буфер обмена».
+7. По желанию «Открыть приложение» → СкайЖурнал.
+После катания запусти команду, открой журнал и нажми «Забрать из буфера».
+Повторы не создаются: совпали дата, километры и минуты — запись пропустится.
+Чтобы команда запускалась сама: Команды → Автоматизация → плюс →
+Время суток (например 21:00, ежедневно) → Запустить команду →
+выключи «Спрашивать до запуска».
+Вариант со ссылкой: вместо буфера собери текст
+${APP_URL}#add=ДАТА|КМ|МИН|skate
+и добавь действие «Открыть URL-адреса». Работает при открытии в Safari.
+
+ИМПОРТ GPX
+Выгрузи трек в формате GPX из Garmin, Strava, Komoot, Suunto или Polar.
+В журнале нажми «Импорт GPX» и выбери файл.
+Дистанция считается по точкам маршрута, время — по меткам времени,
+дата — по первой точке. Останется выбрать стиль и сохранить.
+
+ПЕРЕНОС И РЕЗЕРВНАЯ КОПИЯ
+На старом устройстве «Выгрузить JSON», отправь файл себе,
+на новом «Загрузить JSON». Записи объединяются, дубли не появляются.
+Если очистить данные браузера, записи пропадут — делай копию раз в месяц.
+
+ВАЖНО
+Интернет нужен только при первом открытии, дальше работает офлайн.
+Нет сервера, аккаунта и аналитики — данные только на устройстве.
+Звук выключается кнопкой с колокольчиком в шапке.
+На компьютере открывается та же ссылка, интерфейс подстраивается.
+
+Хорошего сезона и ровной лыжни!`;
+
+function openHelp(sectionId) {
+  lastFocus = document.activeElement;
+  $("help").classList.add("open");
+  $("help").setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  $("helpBanner").hidden = true;
+  if (!S.helpSeen) { S.helpSeen = true; save(); }
+  renderAuto();
+  if (sectionId) gotoSection(sectionId);
+  setTimeout(() => $("helpSearch").focus(), 80);
+  beep(720, 0.06);
+}
+function closeHelp() {
+  $("help").classList.remove("open");
+  $("help").setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+function gotoSection(id) {
+  const el = $(id);
+  if (!el) return;
+  el.hidden = false;
+  el.open = true;
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+  $$("#helpChips .chip").forEach((c) => c.classList.toggle("on", c.dataset.go === id));
+}
+function helpFilter() {
+  const q = $("helpSearch").value.trim().toLowerCase();
+  let found = 0;
+  $$(".hp-sec").forEach((sec) => {
+    const hit = !q || sec.textContent.toLowerCase().includes(q);
+    sec.hidden = !hit;
+    if (hit) { found++; if (q) sec.open = true; }
+  });
+  $("helpEmpty").hidden = found > 0;
+  if (!q) { $$("#helpChips .chip").forEach((c, i) => c.classList.toggle("on", i === 0)); }
+  else $$("#helpChips .chip").forEach((c) => c.classList.remove("on"));
+}
+function helpExpandAll() {
+  const secs = $$(".hp-sec").filter((s) => !s.hidden);
+  const anyClosed = secs.some((s) => !s.open);
+  secs.forEach((s) => { s.open = anyClosed; });
+  $("helpExpand").textContent = anyClosed ? "Свернуть всё" : "Раскрыть всё";
+}
+function helpPrint() {
+  $$(".hp-sec").forEach((s) => { s.hidden = false; s.open = true; });
+  setTimeout(() => window.print(), 120);
+}
+
 /* ---------- установка / иконка ---------- */
 function standalone() { return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; }
 function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
@@ -872,7 +1332,7 @@ function bind() {
   $("viewSel").onchange = () => { $("btnDelView").disabled = !$("viewSel").value; if ($("viewSel").value) applyView($("viewSel").value); };
   $("btnClearDemo").onclick = () => removeLogs(S.logs.filter((l) => l.demo).map((l) => l.id));
 
-  $("autoStyle").onchange = () => { S.autoStyle = $("autoStyle").value; save(); };
+  $("autoStyle").onchange = () => { S.autoStyle = $("autoStyle").value; save(); renderAuto(); };
   $("autoCheck").onchange = () => { S.autoCheck = $("autoCheck").checked; save(); if (!S.autoCheck) $("clipBanner").hidden = true; };
   $("btnClip").onclick = fromClipboard;
   $("clipBannerBtn").onclick = fromClipboard;
@@ -882,6 +1342,32 @@ function bind() {
   $("setupModal").onclick = (e) => { if (e.target === $("setupModal")) closeModal("setupModal"); };
   $("copyTpl").onclick = () => copyText("ДАТА|КМ|МИН|" + S.autoStyle);
   $("copyUrl").onclick = () => copyText(baseUrl() + "#add=");
+
+  /* инструкция */
+  $("helpBtn").onclick = () => openHelp("h-start");
+  $("emptyHelp").onclick = () => openHelp("h-start");
+  $("helpBannerBtn").onclick = () => openHelp("h-start");
+  $("helpBannerClose").onclick = () => { S.helpSeen = true; save(); $("helpBanner").hidden = true; };
+  $("helpClose").onclick = closeHelp;
+  $("helpClose2").onclick = closeHelp;
+  $("help").onclick = (e) => { if (e.target === $("help")) closeHelp(); };
+  $("helpSearch").oninput = helpFilter;
+  $("helpExpand").onclick = helpExpandAll;
+  $("helpPrint").onclick = helpPrint;
+  $("helpCopy").onclick = () => copyText(MANUAL_TEXT);
+  $("helpCopyTpl").onclick = () => copyText("ДАТА|КМ|МИН|" + S.autoStyle);
+  $("helpCopyUrl").onclick = () => copyText(baseUrl() + "#add=");
+  $("helpChips").onclick = (e) => {
+    const c = e.target.closest(".chip"); if (!c) return;
+    $("helpSearch").value = ""; helpFilter(); gotoSection(c.dataset.go);
+  };
+  $("helpBody").addEventListener("scroll", () => {
+    const secs = $$(".hp-sec").filter((s) => !s.hidden);
+    const top = $("helpBody").getBoundingClientRect().top;
+    let active = null;
+    for (const s of secs) { if (s.getBoundingClientRect().top - top <= 24) active = s.id; }
+    if (active) $$("#helpChips .chip").forEach((c) => c.classList.toggle("on", c.dataset.go === active));
+  }, { passive: true });
 
   $("btnExport").onclick = () => {
     const blob = new Blob([JSON.stringify({ app: "skyjournal", version: 2, logs: S.logs, views: S.views }, null, 2)], { type: "application/json" });
@@ -929,12 +1415,19 @@ function bind() {
     openModal("installModal");
   };
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; });
-  window.addEventListener("hashchange", handleUrlImport);
+  window.addEventListener("hashchange", () => {
+    if ((location.hash || "").replace(/^#/, "") === "help") openHelp("h-start");
+    else handleUrlImport();
+  });
   window.addEventListener("focus", () => { if (S.autoCheck) $("clipBanner").hidden = false; });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && S.autoCheck) $("clipBanner").hidden = false; });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { closeDrawer(); closeModal("installModal"); closeModal("setupModal"); }
+    if (e.key === "Escape") {
+      if ($("help").classList.contains("open")) return closeHelp();
+      closeDrawer(); closeModal("installModal"); closeModal("setupModal");
+    }
     if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && $("drawer").classList.contains("open")) saveForm();
+    if (e.key === "?" && !/input|textarea|select/i.test(document.activeElement.tagName)) openHelp("h-start");
   });
 }
 
@@ -943,6 +1436,7 @@ function init() {
   if (standalone()) { $("installBtn").hidden = true; $("iosBanner").hidden = true; }
   else if (isIOS()) $("iosBanner").hidden = false;
   bind(); render(); handleUrlImport();
+  if ((location.hash || "").replace(/^#/, "") === "help" || new URLSearchParams(location.search).get("help")) openHelp("h-start");
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
