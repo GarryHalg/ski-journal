@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>СкайЖурнал</title>
+<meta name="description" content="Лыжный дневник: дистанция, время, календарь, серия дней и статистика сезона."/>
+<meta name="theme-color" content="#0A1A2F"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="СкайЖурнал"/>
+<link rel="manifest" href="./manifest.webmanifest"/>
+<link rel="icon" href="./icon.svg" type="image/svg+xml"/>
+<link id="appleIcon" rel="apple-touch-icon" href="./icon.svg"/>
+<style>
+:root{
+  --bg:#0A1A2F;--bg2:#123A5C;--bg3:#0E2A47;
+  --surface:#12304F;--surface2:#173C61;--line:#1E4A73;
+  --ice:#38BDF8;--ice2:#7DD3FC;--snow:#F0F9FF;--aurora:#5EEAD4;
+  --text:#F0F9FF;--soft:#CFE8FF;--muted:#9CC3E5;
+  --ok:#4ADE80;--warn:#FBBF24;--danger:#FB7185;--info:#60A5FA;
+  --r:18px;--shadow:0 18px 46px rgba(2,10,22,.5);
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;min-height:100vh;color:var(--text);background:linear-gradient(165deg,var(--bg) 0%,var(--bg2) 52%,var(--bg3) 100%);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1}
+body::before{background:radial-gradient(680px 420px at 8% 4%,rgba(56,189,248,.20),transparent 62%),radial-gradient(620px 460px at 92% 12%,rgba(94,234,212,.14),transparent 62%),radial-gradient(760px 520px at 50% 104%,rgba(125,211,252,.14),transparent 66%);animation:drift 22s ease-in-out infinite alternate}
+body::after{opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes drift{from{transform:translate3d(-1.5%,-1%,0) scale(1)}to{transform:translate3d(1.5%,1.5%,0) scale(1.05)}}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{width:100%;min-width:0;background:rgba(8,22,40,.72);border:1px solid var(--line);border-radius:13px;padding:11px 13px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--ice);box-shadow:0 0 0 3px rgba(56,189,248,.2)}
+textarea{resize:vertical;min-height:76px}
+:focus-visible{outline:2px solid var(--ice2);outline-offset:2px}
+::selection{background:rgba(56,189,248,.32)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:rgba(8,22,40,.6);border-radius:99px}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--ice),#1E4A73);border-radius:99px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:var(--ice2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+[hidden]{display:none!important}
+.muted{color:var(--muted)}.soft{color:var(--soft)}
+.num{font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:calc(11px + var(--st)) 16px 11px;background:rgba(10,26,47,.84);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(56,189,248,.22)}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.mark{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:19px;background:linear-gradient(135deg,var(--ice),var(--aurora));color:#062033;box-shadow:0 8px 24px rgba(56,189,248,.3)}
+.brand h1{margin:0;font-size:19px;letter-spacing:.02em}
+.brand p{margin:2px 0 0;font-size:11px;color:var(--muted)}
+.hactions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.icon-btn{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line)}
+.icon-btn:hover{border-color:var(--ice)}
+.btn{padding:11px 15px;border-radius:13px;font-weight:700;background:var(--surface2);border:1px solid var(--line);color:var(--text)}
+.btn:hover{border-color:var(--ice)}
+.btn.small{padding:7px 11px;font-size:12px;border-radius:10px}
+.btn.primary{background:linear-gradient(100deg,var(--snow),var(--ice2));color:#062033;border-color:transparent;box-shadow:0 10px 26px rgba(125,211,252,.24)}
+.btn.primary:hover{filter:brightness(1.05)}
+.btn.primary:active{transform:translateY(1px)}
+.btn.danger{color:var(--danger);border-color:rgba(251,113,133,.4)}
+.btn.ghost{background:rgba(18,48,79,.7)}
+.banner{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:12px 16px 0;padding:12px 14px;border-radius:14px;font-size:13px;color:var(--soft);background:rgba(94,234,212,.1);border:1px solid rgba(94,234,212,.34)}
+.banner.act{background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.45)}
+main{width:min(1080px,100%);margin:0 auto;padding:16px 16px calc(46px + var(--sb))}
+.cols{display:grid;gap:16px;grid-template-columns:380px 1fr;align-items:start}
+.card{background:linear-gradient(180deg,rgba(18,48,79,.95),rgba(14,38,63,.95));border:1px solid var(--line);border-radius:var(--r);padding:17px;box-shadow:var(--shadow);animation:rise .3s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.eyebrow{color:var(--ice2);font-size:11px;letter-spacing:.17em;text-transform:uppercase;margin-bottom:9px}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.between{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.season{font-size:12px;color:var(--ice2);letter-spacing:.08em}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.stat b{display:block;font-size:27px;line-height:1.1;color:var(--snow)}
+.stat.hi b{color:var(--ice2)}
+.stat span{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.substats{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-size:13px;color:var(--soft)}
+.calhead{display:flex;align-items:center;gap:8px}
+.calhead b{flex:1;text-align:center;font-size:15px;text-transform:capitalize}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.cal .wd{text-align:center;font-size:10px;color:var(--muted);padding-bottom:2px}
+.cell{aspect-ratio:1/1;border-radius:10px;display:grid;place-items:center;font-size:13px;background:rgba(8,22,40,.4);border:1px solid transparent;color:var(--soft)}
+.cell.empty{background:none}
+.cell.has{background:linear-gradient(135deg,var(--ice2),var(--ice));color:#062033;font-weight:800}
+.cell.today{border-color:var(--aurora)}
+.cell.sel{box-shadow:0 0 0 3px rgba(94,234,212,.35);transform:scale(1.04)}
+.cell.btn{cursor:pointer}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{padding:8px 13px;border-radius:99px;font-size:12px;background:rgba(18,48,79,.8);border:1px solid var(--line);color:var(--soft)}
+.chip.on{background:linear-gradient(100deg,var(--snow),var(--ice2));color:#062033;font-weight:800;border-color:transparent}
+.toolbar{display:grid;grid-template-columns:1.5fr .9fr .9fr;gap:9px;margin-top:12px}
+.search{display:flex;align-items:center;gap:8px;background:rgba(8,22,40,.72);border:1px solid var(--line);border-radius:13px;padding:0 12px}
+.search input{border:0;background:none;box-shadow:none;padding:11px 0}
+select{appearance:none}
+.bulk{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:11px 13px;border-radius:13px;background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.34)}
+.list{display:flex;flex-direction:column;gap:11px;margin-top:12px}
+.log{display:grid;grid-template-columns:auto 1fr auto;gap:11px;align-items:start;padding:14px;border-radius:15px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(18,48,79,.9),rgba(12,34,57,.9));animation:rise .26s ease both;transition:border-color .15s,transform .15s}
+.log:hover{border-color:rgba(56,189,248,.45);transform:translateY(-1px)}
+.log.sel{border-color:var(--aurora);box-shadow:0 0 0 3px rgba(94,234,212,.16)}
+.log.drag{opacity:.6;border-color:var(--ice)}
+.log.fresh{border-color:var(--aurora);box-shadow:0 0 0 3px rgba(94,234,212,.22)}
+.handle{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:rgba(8,22,40,.6);border:1px solid var(--line);color:var(--muted);cursor:grab;touch-action:none}
+.pick{width:19px;height:19px;margin-top:5px;accent-color:var(--ice)}
+.log-date{font-size:12px;color:var(--muted)}
+.log-nums{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-top:5px}
+.log-nums b{font-size:22px;color:var(--ice2)}
+.log-nums span{font-size:13px;color:var(--soft)}
+.log-nums i{font-size:12px;color:var(--muted);font-style:normal}
+.log-meta{font-size:12px;color:var(--soft);margin-top:6px}
+.log-notes{margin:6px 0 0;font-size:12px;color:var(--muted);white-space:pre-wrap;word-break:break-word}
+.log-actions{display:flex;flex-direction:column;gap:6px}
+.mini{padding:7px 10px;border-radius:10px;font-size:12px;border:1px solid var(--line);background:rgba(8,22,40,.5);color:var(--soft)}
+.mini.d{color:var(--danger);border-color:rgba(251,113,133,.35)}
+.empty-state{padding:28px 12px;text-align:center;color:var(--muted)}
+.datarow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.check{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--soft);margin-top:10px}
+.check input{width:18px;height:18px;accent-color:var(--ice)}
+.drawer{position:fixed;inset:0;z-index:80;display:none}
+.drawer.open{display:block}
+.drawer::before{content:"";position:absolute;inset:0;background:rgba(4,12,24,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.panel{position:absolute;right:0;top:0;bottom:0;width:min(460px,100%);overflow-y:auto;padding:calc(18px + var(--st)) 18px calc(20px + var(--sb));background:linear-gradient(180deg,#12304F,#0C2239);border-left:1px solid var(--line);animation:slide .22s ease}
+@keyframes slide{from{transform:translateX(26px);opacity:.6}to{transform:none;opacity:1}}
+.field{margin-bottom:13px}
+.field>span{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+.seg{display:flex;gap:6px;padding:6px;border-radius:13px;background:rgba(8,22,40,.6);border:1px solid var(--line)}
+.seg button{flex:1;padding:9px 8px;border-radius:9px;font-size:13px;color:var(--muted)}
+.seg button.on{background:linear-gradient(100deg,var(--snow),var(--ice2));color:#062033;font-weight:800}
+input[type=range]{padding:0;border:0;background:none}
+.snack{position:fixed;left:50%;bottom:calc(18px + var(--sb));transform:translateX(-50%);z-index:90;display:flex;gap:14px;align-items:center;max-width:calc(100% - 28px);padding:12px 16px;border-radius:14px;background:#08192C;border:1px solid rgba(56,189,248,.42);box-shadow:var(--shadow)}
+.toast{position:fixed;right:16px;top:calc(72px + var(--st));z-index:99;max-width:calc(100% - 32px);padding:12px 15px;border-radius:13px;background:#08192C;border:1px solid rgba(94,234,212,.5);box-shadow:var(--shadow);animation:rise .2s ease}
+.modal{position:fixed;inset:0;z-index:96;display:none}
+.modal.open{display:block}
+.modal::before{content:"";position:absolute;inset:0;background:rgba(4,12,24,.78);backdrop-filter:blur(6px)}
+.modal .box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 28px));max-height:86vh;overflow-y:auto;padding:22px;border-radius:18px;background:linear-gradient(180deg,#12304F,#0C2239);border:1px solid var(--line);box-shadow:var(--shadow)}
+.modal ol{margin:8px 0 14px;padding-left:20px;color:var(--soft);font-size:13px}
+.modal li{margin:6px 0}
+.code{background:rgba(8,22,40,.8);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:12px;word-break:break-all;font-family:ui-monospace,Menlo,monospace;color:var(--ice2)}
+@media(max-width:900px){
+  .cols{grid-template-columns:1fr}
+  .toolbar{grid-template-columns:1fr 1fr}
+  .toolbar .search{grid-column:1/-1}
+  .panel{width:100%;top:auto;height:min(92vh,760px);border-left:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;animation:up .24s ease}
+  @keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media(max-width:520px){
+  .stats{gap:8px}.stat b{font-size:23px}
+  .toolbar{grid-template-columns:1fr}
+  .log{grid-template-columns:auto 1fr}
+  .log-actions{grid-column:1/-1;flex-direction:row}
+  .brand p{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="mark" aria-hidden="true">⛷</div>
+    <div><h1>СкайЖурнал</h1><p>лыжный дневник · сезон и серия дней</p></div>
+  </div>
+  <div class="hactions">
+    <button class="icon-btn" id="soundBtn" aria-pressed="true" title="Звук">🔔</button>
+    <button class="btn ghost small" id="installBtn">Установить</button>
+  </div>
+</header>
+
+<div class="banner" id="iosBanner" hidden>
+  <span>iPhone: «Поделиться» → «На экран “Домой”» — иконка появится на рабочем столе.</span>
+  <button class="icon-btn" id="dismissBanner" aria-label="Скрыть">✕</button>
+</div>
+
+<div class="banner act" id="clipBanner" hidden>
+  <span>Возможно, «Команды» подготовили новые данные.</span>
+  <button class="btn small primary" id="clipBannerBtn">Забрать</button>
+</div>
+
+<main>
+  <div class="cols">
+    <div>
+      <section class="card">
+        <div class="between">
+          <span class="season" id="seasonLabel">Сезон</span>
+          <button class="btn small ghost" id="btnClearDemo" hidden>Убрать примеры</button>
+        </div>
+        <div class="stats">
+          <div class="stat hi"><b class="num" id="statKm">0,0</b><span>км за сезон</span></div>
+          <div class="stat"><b class="num" id="statCount">0</b><span>тренировок</span></div>
+          <div class="stat"><b class="num" id="statHours">0 ч</b><span>на снегу</span></div>
+        </div>
+        <div class="substats">
+          <span id="statStreak">🔥 Серия: 0 дн.</span>
+          <span class="muted num" id="statTotal">Всего: 0,0 км</span>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:16px">
+        <div class="eyebrow">Календарь</div>
+        <div class="calhead">
+          <button class="icon-btn" id="calPrev" aria-label="Предыдущий месяц">‹</button>
+          <b id="calTitle">Месяц</b>
+          <button class="icon-btn" id="calNext" aria-label="Следующий месяц">›</button>
+        </div>
+        <div class="cal" id="calGrid"></div>
+        <div class="between" style="margin-top:10px">
+          <span class="muted" style="font-size:12px" id="calInfo">Нажми на день, чтобы отфильтровать</span>
+          <button class="btn small ghost" id="btnShowAll" hidden>Показать все</button>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:16px">
+        <div class="eyebrow">Автоимпорт из «Здоровья»</div>
+        <p class="muted" style="font-size:12px;margin:0 0 10px">iPhone не даёт сайту читать «Здоровье» напрямую. Мост — встроенное приложение «Команды»: оно берёт дистанцию и кладёт в буфер, ты нажимаешь одну кнопку.</p>
+        <div class="field" style="margin-bottom:10px">
+          <span>Стиль для автоимпорта</span>
+          <select id="autoStyle">
+            <option value="classic">Классика</option>
+            <option value="skate">Конёк</option>
+            <option value="other">Другое</option>
+          </select>
+        </div>
+        <div class="datarow">
+          <button class="btn primary small" id="btnClip">📥 Забрать из буфера</button>
+          <button class="btn small" id="btnSetup">⚙️ Настроить «Команды»</button>
+        </div>
+        <label class="check"><input type="checkbox" id="autoCheck"/> Напоминать при открытии приложения</label>
+        <p class="muted" style="font-size:11px;margin:10px 0 0" id="autoStatus">Автоимпорт ещё не запускался.</p>
+      </section>
+
+      <section class="card" style="margin-top:16px">
+        <div class="eyebrow">Данные</div>
+        <p class="muted" style="font-size:12px;margin:0">Записи хранятся на этом устройстве. Для переноса на другое — выгрузи файл и загрузи его там.</p>
+        <div class="datarow">
+          <button class="btn small" id="btnExport">Выгрузить JSON</button>
+          <button class="btn small" id="btnImport">Загрузить JSON</button>
+          <input type="file" id="importInput" accept="application/json,.json" class="sr"/>
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <div class="row">
+          <button class="btn primary" id="btnAdd" style="flex:1">+ Тренировка</button>
+          <button class="btn" id="btnGpx">📡 Импорт GPX</button>
+          <input type="file" id="gpxInput" accept=".gpx,application/gpx+xml,text/xml" class="sr"/>
+        </div>
+        <p class="muted" style="font-size:11px;margin:9px 0 0">GPX — трек из Garmin / Strava / Komoot. Дистанция и время считаются по точкам маршрута.</p>
+
+        <div class="toolbar">
+          <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Поиск по заметкам и погоде" aria-label="Поиск"/></label>
+          <select id="sortSel" aria-label="Сортировка">
+            <option value="date">По дате</option>
+            <option value="km">По дистанции</option>
+            <option value="min">По времени</option>
+            <option value="manual">Вручную</option>
+          </select>
+          <select id="viewSel" aria-label="Сохранённые виды"><option value="">Мои виды</option></select>
+        </div>
+
+        <div class="between" style="margin-top:11px">
+          <div class="chips" id="chips">
+            <button class="chip on" data-f="all">Все</button>
+            <button class="chip" data-f="classic">Классика</button>
+            <button class="chip" data-f="skate">Конёк</button>
+            <button class="chip" data-f="other">Другое</button>
+          </div>
+          <div class="row">
+            <button class="btn small ghost" id="btnSaveView">Сохранить вид</button>
+            <button class="btn small ghost danger" id="btnDelView" disabled>Удалить вид</button>
+            <button class="btn small ghost" id="btnSelect" aria-pressed="false">Выбрать</button>
+          </div>
+        </div>
+
+        <div class="bulk" id="bulkBar" hidden>
+          <span id="bulkCount">Выбрано: 0</span>
+          <div class="row">
+            <button class="btn small danger" id="bulkDelete">Удалить</button>
+            <button class="btn small ghost" id="bulkCancel">Отмена</button>
+          </div>
+        </div>
+
+        <div class="list" id="list"></div>
+        <div class="empty-state" id="empty" hidden>Пока пусто. Добавь тренировку, забери данные или импортируй GPX.</div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="between" style="margin-bottom:14px">
+      <h2 id="drawerTitle" style="margin:0;font-size:19px">Новая тренировка</h2>
+      <button class="icon-btn" id="closeDrawer" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="field"><span>Дата</span><input type="date" id="fDate"/></div>
+    <div class="row" style="gap:10px">
+      <div class="field" style="flex:1"><span>Дистанция, км</span><input type="number" id="fKm" step="0.1" min="0" inputmode="decimal" placeholder="8.0"/></div>
+      <div class="field" style="flex:1"><span>Время, минут</span><input type="number" id="fMin" step="1" min="0" inputmode="numeric" placeholder="60"/></div>
+    </div>
+    <div class="field">
+      <span>Стиль</span>
+      <div class="seg" id="fStyle">
+        <button type="button" data-s="classic" class="on">Классика</button>
+        <button type="button" data-s="skate">Конёк</button>
+        <button type="button" data-s="other">Другое</button>
+      </div>
+    </div>
+    <div class="field"><span>Погода</span><input type="text" id="fWeather" placeholder="−5, снег, ветер"/></div>
+    <div class="field">
+      <span>Ощущения</span>
+      <input type="range" id="fFeeling" min="1" max="5" step="1" value="3"/>
+      <div class="soft" style="font-size:14px;margin-top:4px" id="fFeelingLabel">🙂 Нормально</div>
+    </div>
+    <div class="field"><span>Заметки</span><textarea id="fNotes" placeholder="Трасса, смазка, что получилось…"></textarea></div>
+    <div class="row">
+      <button class="btn primary" id="btnSave" style="flex:1">Сохранить</button>
+      <button class="btn danger" id="btnDelete" hidden>Удалить</button>
+    </div>
+  </div>
+</aside>
+
+<div class="snack" id="snack" hidden><span id="snackText"></span><button class="btn small ghost" id="undoBtn">Отменить</button></div>
+
+<div class="modal" id="installModal" aria-hidden="true">
+  <div class="box" role="dialog" aria-modal="true">
+    <h2 style="margin:0 0 6px;font-size:19px">Установка на iPhone</h2>
+    <ol>
+      <li>Открой эту страницу в <b>Safari</b>.</li>
+      <li>Нажми «Поделиться».</li>
+      <li>Выбери «На экран “Домой”».</li>
+      <li>Нажми «Добавить».</li>
+    </ol>
+    <button class="btn primary" id="closeInstall" style="width:100%">Понятно</button>
+  </div>
+</div>
+
+<div class="modal" id="setupModal" aria-hidden="true">
+  <div class="box" role="dialog" aria-modal="true">
+    <div class="between" style="margin-bottom:10px">
+      <h2 style="margin:0;font-size:19px">Команда для «Здоровья»</h2>
+      <button class="icon-btn" id="closeSetup" aria-label="Закрыть">✕</button>
+    </div>
+
+    <p class="soft" style="font-size:13px;margin:0 0 8px"><b>Вариант А — буфер обмена (рекомендую).</b> Работает с установленным приложением.</p>
+    <ol>
+      <li>Открой приложение <b>Команды</b> → «+» → назови «Лыжи в журнал».</li>
+      <li>Добавь действие <b>«Найти образцы здоровья»</b>. Тип — дистанция лыж (или «Дистанция: ходьба и бег», если лыжной нет). Фильтр даты — «сегодня».</li>
+      <li>Добавь <b>«Вычислить статистику»</b> → операция <b>Сумма</b>, вход — найденные образцы.</li>
+      <li>Добавь <b>«Форматировать дату»</b>: дата — «Текущая дата», формат — «Свой», строка <span class="num">yyyy-MM-dd</span>.</li>
+      <li>Добавь действие <b>«Текст»</b> и вставь шаблон ниже, подставив переменные вместо слов.</li>
+      <li>Добавь <b>«Скопировать в буфер обмена»</b>.</li>
+      <li>По желанию добавь <b>«Открыть приложение»</b> → СкайЖурнал.</li>
+    </ol>
+    <div class="code" id="tplLine">ДАТА|КМ|МИН|skate</div>
+    <div class="datarow"><button class="btn small" id="copyTpl">Скопировать шаблон</button></div>
+    <p class="muted" style="font-size:11px;margin:8px 0 0">Разделитель — вертикальная черта «|». КМ в километрах, МИН — целые минуты. Несколько строк = несколько тренировок.</p>
+
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0"/>
+
+    <p class="soft" style="font-size:13px;margin:0 0 8px"><b>Вариант Б — ссылка.</b> Работает, когда открываешь журнал в Safari.</p>
+    <ol>
+      <li>В той же команде вместо «Скопировать» добавь <b>«Текст»</b> со ссылкой ниже.</li>
+      <li>После ссылки допиши <span class="num">ДАТА|КМ|МИН|skate</span> переменными.</li>
+      <li>Добавь действие <b>«Открыть URL-адреса»</b>.</li>
+    </ol>
+    <div class="code" id="tplUrl">—</div>
+    <div class="datarow"><button class="btn small" id="copyUrl">Скопировать начало ссылки</button></div>
+
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0"/>
+    <p class="soft" style="font-size:13px;margin:0 0 6px"><b>Чтобы совсем без рук:</b> Команды → вкладка <b>Автоматизация</b> → «+» → «Время суток» (например 21:00, ежедневно) → действие «Запустить команду» → выбери свою команду → отключи «Спрашивать до запуска».</p>
+    <button class="btn primary" id="closeSetup2" style="width:100%;margin-top:12px">Готово</button>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+const KEY = "skyjournal.v2";
+const $ = (id) => document.getElementById(id);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const uid = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : "id" + Date.now() + Math.random().toString(16).slice(2));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = (n) => String(n).padStart(2, "0");
+const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fromISO = (s) => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, m - 1, d); };
+const todayISO = () => iso(new Date());
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const nf = (v, d = 1) => Number(v || 0).toLocaleString("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d });
+const num = (v) => { const n = parseFloat(String(v ?? "").replace(/[^\d.,-]/g, "").replace(",", ".")); return isFinite(n) ? n : 0; };
+
+const STYLE = { classic: "Классика", skate: "Конёк", other: "Другое" };
+const FEEL = { 1: "😫 Тяжело", 2: "😐 Так себе", 3: "🙂 Нормально", 4: "😄 Хорошо", 5: "🔥 Огонь" };
+const MONTHS = ["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+
+let S = load();
+let cal = { y: new Date().getFullYear(), m: new Date().getMonth() + 1 };
+let dayFilter = null, styleFilter = "all", selectMode = false;
+let selected = new Set(), editingId = null, formStyle = "classic";
+let undoFn = null, snackTimer = null, audioCtx = null, drag = null, deferredPrompt = null;
+let freshIds = new Set();
+
+/* ---------- данные ---------- */
+function seedLogs() {
+  const t = new Date();
+  const back = (n) => { const d = new Date(t); d.setDate(d.getDate() - n); return iso(d); };
+  return [
+    { id: uid(), date: back(1), km: 8, min: 60, style: "classic", weather: "−5, снег", feeling: 4, notes: "Пример: спокойная классика по лесу.", createdAt: Date.now() - 90000, order: 0, demo: true, src: "demo" },
+    { id: uid(), date: back(3), km: 12, min: 75, style: "skate", weather: "−2, солнечно", feeling: 5, notes: "Пример: конёк на подготовленной трассе.", createdAt: Date.now() - 80000, order: 1, demo: true, src: "demo" },
+    { id: uid(), date: back(6), km: 5, min: 40, style: "classic", weather: "−8, ветер", feeling: 3, notes: "Пример: короткая прогулка.", createdAt: Date.now() - 70000, order: 2, demo: true, src: "demo" }
+  ];
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY) || localStorage.getItem("skyjournal.v1");
+    if (raw) {
+      const p = JSON.parse(raw);
+      return {
+        logs: Array.isArray(p.logs) ? p.logs : seedLogs(),
+        sound: p.sound !== false,
+        sort: p.sort || "date",
+        views: Array.isArray(p.views) ? p.views : [],
+        autoStyle: p.autoStyle || "classic",
+        autoCheck: !!p.autoCheck,
+        lastImport: p.lastImport || 0
+      };
+    }
+  } catch (e) {}
+  return { logs: seedLogs(), sound: true, sort: "date", views: [], autoStyle: "classic", autoCheck: false, lastImport: 0 };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast("Не удалось сохранить данные"); } }
+function ensureOrder() {
+  if (S.logs.some((l) => typeof l.order !== "number")) {
+    [...S.logs].sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.createdAt || 0) - (a.createdAt || 0)).forEach((l, i) => { l.order = i; });
+    save();
+  }
+}
+function seasonBounds() {
+  const n = new Date();
+  const y = n.getMonth() + 1 >= 10 ? n.getFullYear() : n.getFullYear() - 1;
+  return { start: `${y}-10-01`, end: `${y + 1}-04-30`, label: `${y}/${String((y + 1) % 100).padStart(2, "0")}` };
+}
+function stats() {
+  const b = seasonBounds();
+  const season = S.logs.filter((l) => l.date >= b.start && l.date <= b.end);
+  const days = new Set(S.logs.map((l) => l.date));
+  let cur = new Date(), streak = 0;
+  if (!days.has(iso(cur))) cur.setDate(cur.getDate() - 1);
+  while (days.has(iso(cur))) { streak++; cur.setDate(cur.getDate() - 1); }
+  return {
+    label: b.label,
+    km: season.reduce((s, l) => s + (+l.km || 0), 0),
+    count: season.length,
+    min: season.reduce((s, l) => s + (+l.min || 0), 0),
+    total: S.logs.reduce((s, l) => s + (+l.km || 0), 0),
+    streak
+  };
+}
+function hoursText(min) { const h = Math.floor(min / 60), m = min % 60; return m ? `${h} ч ${m} м` : `${h} ч`; }
+function paceText(km, min) {
+  if (!(km > 0) || !(min > 0)) return "";
+  const p = min / km, pm = Math.floor(p); let ps = Math.round((p - pm) * 60);
+  if (ps === 60) ps = 59;
+  return `${pm}:${pad(ps)} /км`;
+}
+function visible() {
+  const q = $("search").value.trim().toLowerCase();
+  const arr = S.logs.filter((l) => {
+    if (dayFilter && l.date !== dayFilter) return false;
+    if (styleFilter !== "all" && l.style !== styleFilter) return false;
+    if (q && !(`${l.notes || ""} ${l.weather || ""} ${STYLE[l.style] || ""} ${l.date}`.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  const s = S.sort;
+  arr.sort((a, b) =>
+    s === "km" ? (b.km || 0) - (a.km || 0)
+    : s === "min" ? (b.min || 0) - (a.min || 0)
+    : s === "manual" ? (a.order ?? 0) - (b.order ?? 0)
+    : String(b.date).localeCompare(String(a.date)) || (b.createdAt || 0) - (a.createdAt || 0)
+  );
+  return arr;
+}
+
+/* ---------- звук / сообщения ---------- */
+function beep(freq = 660, dur = 0.07) {
+  if (!S.sound) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.11, audioCtx.currentTime + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur + 0.02);
+  } catch (e) {}
+}
+function toast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
+}
+function snack(msg, undo) {
+  clearTimeout(snackTimer); undoFn = undo || null;
+  $("snackText").textContent = msg; $("undoBtn").hidden = !undo; $("snack").hidden = false;
+  snackTimer = setTimeout(() => { $("snack").hidden = true; undoFn = null; }, 6000);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); toast("Скопировано"); }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast("Скопировано"); } catch (x) { toast("Скопируй вручную"); }
+    ta.remove();
+  }
+}
+
+/* ---------- отрисовка ---------- */
+function render() {
+  ensureOrder();
+  renderStats(); renderCal(); renderChips(); renderViews(); renderBulk(); renderList(); renderAuto();
+  $("btnClearDemo").hidden = !S.logs.some((l) => l.demo);
+  $("soundBtn").textContent = S.sound ? "🔔" : "🔕";
+  $("soundBtn").setAttribute("aria-pressed", String(S.sound));
+  $("sortSel").value = S.sort;
+}
+function renderStats() {
+  const s = stats();
+  $("seasonLabel").textContent = `Сезон ${s.label}`;
+  $("statKm").textContent = nf(s.km);
+  $("statCount").textContent = String(s.count);
+  $("statHours").textContent = hoursText(s.min);
+  $("statStreak").textContent = `🔥 Серия: ${s.streak} дн.`;
+  $("statTotal").textContent = `Всего: ${nf(s.total)} км`;
+}
+function renderAuto() {
+  $("autoStyle").value = S.autoStyle;
+  $("autoCheck").checked = S.autoCheck;
+  $("autoStatus").textContent = S.lastImport
+    ? `Последний автоимпорт: ${new Date(S.lastImport).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`
+    : "Автоимпорт ещё не запускался.";
+  $("tplUrl").textContent = baseUrl() + "#add=";
+}
+function renderCal() {
+  $("calTitle").textContent = `${MONTHS[cal.m - 1]} ${cal.y}`;
+  const grid = $("calGrid"); grid.innerHTML = "";
+  ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].forEach((w) => { const d = document.createElement("div"); d.className = "wd"; d.textContent = w; grid.appendChild(d); });
+  const offset = (new Date(cal.y, cal.m - 1, 1).getDay() + 6) % 7;
+  const len = new Date(cal.y, cal.m, 0).getDate();
+  const has = new Set(S.logs.filter((l) => String(l.date).startsWith(`${cal.y}-${pad(cal.m)}`)).map((l) => l.date));
+  const t = todayISO();
+  for (let i = 0; i < offset; i++) { const e = document.createElement("div"); e.className = "cell empty"; grid.appendChild(e); }
+  for (let d = 1; d <= len; d++) {
+    const key = `${cal.y}-${pad(cal.m)}-${pad(d)}`;
+    const c = document.createElement("button");
+    c.type = "button";
+    c.className = "cell btn" + (has.has(key) ? " has" : "") + (key === t ? " today" : "") + (dayFilter === key ? " sel" : "");
+    c.textContent = String(d);
+    c.setAttribute("aria-label", `${d} ${MONTHS[cal.m - 1]}${has.has(key) ? ", есть тренировка" : ""}`);
+    c.onclick = () => { dayFilter = dayFilter === key ? null : key; render(); beep(560, 0.05); };
+    grid.appendChild(c);
+  }
+  if (dayFilter) {
+    $("calInfo").textContent = `Фильтр: ${fromISO(dayFilter).toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}`;
+    $("btnShowAll").hidden = false;
+  } else { $("calInfo").textContent = "Нажми на день, чтобы отфильтровать"; $("btnShowAll").hidden = true; }
+}
+function renderChips() {
+  $$("#chips .chip").forEach((c) => c.classList.toggle("on", c.dataset.f === styleFilter));
+  $("btnSelect").textContent = selectMode ? "Готово" : "Выбрать";
+  $("btnSelect").setAttribute("aria-pressed", String(selectMode));
+}
+function renderViews() {
+  const cur = $("viewSel").value;
+  $("viewSel").innerHTML = '<option value="">Мои виды</option>' + S.views.map((v) => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join("");
+  $("viewSel").value = S.views.some((v) => v.id === cur) ? cur : "";
+  $("btnDelView").disabled = !$("viewSel").value;
+}
+function renderBulk() {
+  $("bulkBar").hidden = !selectMode;
+  $("bulkCount").textContent = `Выбрано: ${selected.size}`;
+  $("bulkDelete").disabled = selected.size === 0;
+}
+function renderList() {
+  const arr = visible();
+  $("list").innerHTML = arr.map((l) => {
+    const p = paceText(l.km, l.min);
+    const meta = [FEEL[l.feeling] || FEEL[3], l.weather].filter(Boolean).join(" · ");
+    const tag = l.demo ? " · пример" : l.src === "health" ? " · авто" : l.src === "gpx" ? " · GPX" : "";
+    return `<article class="log${selected.has(l.id) ? " sel" : ""}${freshIds.has(l.id) ? " fresh" : ""}" data-id="${l.id}">
+      ${S.sort === "manual"
+        ? `<button class="handle" data-drag="${l.id}" aria-label="Перетащить">⋮</button>`
+        : selectMode
+          ? `<input class="pick" type="checkbox" data-pick="${l.id}" ${selected.has(l.id) ? "checked" : ""} aria-label="Выбрать"/>`
+          : `<span></span>`}
+      <div data-open="${l.id}">
+        <div class="log-date">${fromISO(l.date).toLocaleDateString("ru-RU", { day: "numeric", month: "short", year: "numeric" })} · ${esc(STYLE[l.style] || "Другое")}${tag}</div>
+        <div class="log-nums"><b class="num">${nf(l.km)} км</b><span>${hoursText(l.min || 0)}</span>${p ? `<i class="num">${p}</i>` : ""}</div>
+        <div class="log-meta">${esc(meta)}</div>
+        ${l.notes ? `<p class="log-notes">${esc(l.notes)}</p>` : ""}
+      </div>
+      <div class="log-actions">
+        <button class="mini" data-edit="${l.id}" aria-label="Редактировать">✎</button>
+        <button class="mini d" data-del="${l.id}" aria-label="Удалить">🗑</button>
+      </div>
+    </article>`;
+  }).join("");
+  $("empty").hidden = arr.length > 0;
+  $$("[data-open]").forEach((el) => el.onclick = () => { if (!selectMode) openDrawer(el.dataset.open); });
+  $$("[data-edit]").forEach((b) => b.onclick = () => openDrawer(b.dataset.edit));
+  $$("[data-del]").forEach((b) => b.onclick = () => removeLogs([b.dataset.del]));
+  $$("[data-pick]").forEach((ch) => ch.onchange = () => {
+    ch.checked ? selected.add(ch.dataset.pick) : selected.delete(ch.dataset.pick);
+    renderBulk(); ch.closest(".log").classList.toggle("sel", ch.checked);
+  });
+  $$("[data-drag]").forEach((h) => h.onpointerdown = (e) => startDrag(e, h.dataset.drag, h));
+  if (freshIds.size) setTimeout(() => { freshIds.clear(); renderList(); }, 4000);
+}
+
+/* ---------- форма ---------- */
+function setStyle(s) { formStyle = s; $$("#fStyle button").forEach((b) => b.classList.toggle("on", b.dataset.s === s)); }
+function feelLabel() { $("fFeelingLabel").textContent = FEEL[+$("fFeeling").value] || FEEL[3]; }
+function openDrawer(id, prefill) {
+  editingId = id || null;
+  const l = id ? S.logs.find((x) => x.id === id) : null;
+  $("drawerTitle").textContent = l ? "Редактировать" : "Новая тренировка";
+  $("fDate").value = l ? l.date : (prefill?.date || dayFilter || todayISO());
+  $("fKm").value = l ? (l.km || "") : (prefill?.km ?? "");
+  $("fMin").value = l ? (l.min || "") : (prefill?.min ?? "");
+  $("fWeather").value = l ? (l.weather || "") : "";
+  $("fNotes").value = l ? (l.notes || "") : (prefill?.notes || "");
+  $("fFeeling").value = l ? clamp(l.feeling || 3, 1, 5) : 3;
+  setStyle(l ? l.style : S.autoStyle); feelLabel();
+  $("btnDelete").hidden = !l;
+  $("drawer").classList.add("open"); $("drawer").setAttribute("aria-hidden", "false");
+  setTimeout(() => $("fKm").focus(), 60);
+}
+function closeDrawer() { $("drawer").classList.remove("open"); $("drawer").setAttribute("aria-hidden", "true"); editingId = null; }
+function saveForm() {
+  const date = $("fDate").value || todayISO();
+  const km = num($("fKm").value), min = Math.round(num($("fMin").value));
+  if (km < 0 || min < 0) return toast("Числа не могут быть отрицательными");
+  if (km <= 0 && min <= 0) return toast("Укажи дистанцию или время");
+  const data = { date, km: Math.round(km * 100) / 100, min, style: formStyle, weather: $("fWeather").value.trim(), feeling: clamp(+$("fFeeling").value, 1, 5), notes: $("fNotes").value.trim(), demo: false };
+  const wasEdit = !!editingId;
+  if (wasEdit) { const i = S.logs.findIndex((x) => x.id === editingId); if (i >= 0) S.logs[i] = { ...S.logs[i], ...data }; }
+  else {
+    const maxOrder = S.logs.reduce((m, l) => Math.max(m, l.order ?? 0), -1);
+    S.logs.push({ id: uid(), createdAt: Date.now(), order: maxOrder + 1, src: "manual", ...data });
+  }
+  save(); closeDrawer(); render(); beep(880, 0.09);
+  toast(wasEdit ? "Тренировка обновлена" : "Тренировка записана");
+}
+function removeLogs(ids) {
+  const set = new Set(ids);
+  const removed = S.logs.filter((l) => set.has(l.id));
+  if (!removed.length) return;
+  S.logs = S.logs.filter((l) => !set.has(l.id));
+  selected.clear(); save(); render(); beep(420, 0.07);
+  snack(`Удалено: ${removed.length}`, () => { S.logs.push(...removed); save(); render(); toast("Восстановлено"); });
+}
+
+/* ---------- автоимпорт ---------- */
+function baseUrl() { return location.origin + location.pathname; }
+function keyOf(l) { return `${l.date}|${(+l.km || 0).toFixed(2)}|${Math.round(+l.min || 0)}`; }
+function normDate(v) {
+  const s = String(v ?? "").trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) { const d = fromISO(s); return isNaN(d) ? null : s; }
+  let m = s.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/);
+  if (m) return `${m[3]}-${pad(+m[2])}-${pad(+m[1])}`;
+  const d = new Date(s);
+  return isNaN(d) ? null : iso(d);
+}
+function ingest(recs, src) {
+  let added = 0, skipped = 0;
+  const keys = new Set(S.logs.map(keyOf));
+  const def = STYLE[$("autoStyle").value] ? $("autoStyle").value : S.autoStyle;
+  for (const r of recs) {
+    if (!r) { skipped++; continue; }
+    const date = normDate(r.date);
+    const km = Math.round(num(r.km) * 100) / 100;
+    const min = Math.round(num(r.min));
+    if (!date || (km <= 0 && min <= 0)) { skipped++; continue; }
+    const style = STYLE[String(r.style || "").trim()] ? String(r.style).trim() : def;
+    const k = `${date}|${km.toFixed(2)}|${min}`;
+    if (keys.has(k)) { skipped++; continue; }
+    keys.add(k);
+    const maxOrder = S.logs.reduce((m, l) => Math.max(m, l.order ?? 0), -1);
+    const id = uid();
+    S.logs.push({
+      id, date, km, min, style,
+      weather: String(r.weather ?? "").trim(),
+      feeling: clamp(Math.round(num(r.feeling)) || 3, 1, 5),
+      notes: String(r.notes ?? "").trim(),
+      createdAt: Date.now(), order: maxOrder + 1, demo: false, src
+    });
+    freshIds.add(id); added++;
+  }
+  if (added) { S.lastImport = Date.now(); save(); render(); beep(880, 0.1); }
+  return { added, skipped };
+}
+function ingestText(text, src) {
+  const t = String(text ?? "").trim();
+  if (!t) return { added: 0, skipped: 0 };
+  let recs = [];
+  if (t[0] === "{" || t[0] === "[") {
+    try { const p = JSON.parse(t); recs = Array.isArray(p) ? p : Array.isArray(p.logs) ? p.logs : [p]; } catch (e) { recs = []; }
+  }
+  if (!recs.length) {
+    recs = t.split(/[;\n\r]+/).map((line) => {
+      const s = line.trim(); if (!s) return null;
+      const parts = s.includes("|") ? s.split("|") : s.split(",");
+      if (parts.length < 2) return null;
+      return { date: parts[0], km: parts[1], min: parts[2], style: parts[3], weather: parts[4], notes: parts[5] };
+    }).filter(Boolean);
+  }
+  return ingest(recs, src || "health");
+}
+function reportImport(res) {
+  if (res.added) {
+    toast(`Добавлено: ${res.added}${res.skipped ? `, пропущено: ${res.skipped}` : ""}`);
+    snack(`Импорт: ${res.added} записей`, null);
+  } else {
+    toast(res.skipped ? "Новых нет — такие записи уже есть" : "Не распознал данные. Проверь шаблон в настройке.");
+  }
+}
+async function fromClipboard() {
+  try {
+    const t = await navigator.clipboard.readText();
+    if (!t || !t.trim()) return toast("Буфер обмена пуст");
+    reportImport(ingestText(t, "health"));
+    $("clipBanner").hidden = true;
+  } catch (e) {
+    toast("Safari не дал прочитать буфер. Нажми «Забрать» ещё раз или используй файл.");
+  }
+}
+function handleUrlImport() {
+  let payload = null;
+  try {
+    const h = decodeURIComponent((location.hash || "").replace(/^#/, ""));
+    const q = new URLSearchParams(location.search);
+    if (h.startsWith("add=")) payload = h.slice(4);
+    else if (h.startsWith("json=")) payload = h.slice(5);
+    else if (q.get("add")) payload = q.get("add");
+    else if (q.get("json")) payload = q.get("json");
+  } catch (e) { payload = null; }
+  if (!payload) return;
+  const res = ingestText(payload, "health");
+  history.replaceState(null, "", location.pathname);
+  reportImport(res);
+}
+
+/* ---------- перетаскивание ---------- */
+function startDrag(e, id, handle) {
+  if (S.sort !== "manual") return;
+  e.preventDefault(); handle.setPointerCapture(e.pointerId);
+  const card = handle.closest(".log"); card.classList.add("drag");
+  drag = { id, card };
+  const move = (ev) => {
+    const target = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(".log");
+    if (!target || target === drag.card) return;
+    const r = target.getBoundingClientRect();
+    $("list").insertBefore(drag.card, ev.clientY < r.top + r.height / 2 ? target : target.nextSibling);
+  };
+  const up = () => {
+    [...$("list").children].forEach((el, i) => { const l = S.logs.find((x) => x.id === el.dataset.id); if (l) l.order = i; });
+    save();
+    handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", up); handle.removeEventListener("pointercancel", up);
+    drag = null; render();
+  };
+  handle.addEventListener("pointermove", move); handle.addEventListener("pointerup", up); handle.addEventListener("pointercancel", up);
+}
+
+/* ---------- GPX ---------- */
+function haversine(a, b) {
+  const R = 6371000, t = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * t, dLon = (b.lon - a.lon) * t;
+  const s = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+function parseGpx(text) {
+  const doc = new DOMParser().parseFromString(text, "application/xml");
+  if (doc.getElementsByTagName("parsererror").length) throw new Error("xml");
+  let segs = [...doc.getElementsByTagName("trkseg")];
+  if (!segs.length) segs = [doc];
+  let meters = 0; const times = [];
+  for (const seg of segs) {
+    let prev = null;
+    for (const p of [...seg.getElementsByTagName("trkpt")]) {
+      const lat = parseFloat(p.getAttribute("lat")), lon = parseFloat(p.getAttribute("lon"));
+      if (!isFinite(lat) || !isFinite(lon)) continue;
+      const cur = { lat, lon };
+      if (prev) meters += haversine(prev, cur);
+      prev = cur;
+      const tm = p.getElementsByTagName("time")[0]?.textContent;
+      if (tm) { const d = new Date(tm); if (!isNaN(d)) times.push(d); }
+    }
+  }
+  if (!meters && !times.length) throw new Error("points");
+  times.sort((a, b) => a - b);
+  return {
+    km: Math.round((meters / 1000) * 100) / 100,
+    min: times.length > 1 ? Math.round((times[times.length - 1] - times[0]) / 60000) : 0,
+    date: times.length ? iso(times[0]) : todayISO()
+  };
+}
+
+/* ---------- виды ---------- */
+function saveView() {
+  const name = prompt("Название вида:", "Мой вид");
+  if (!name || !name.trim()) return;
+  const v = { id: uid(), name: name.trim(), style: styleFilter, day: dayFilter, search: $("search").value, sort: S.sort };
+  S.views.push(v); save(); renderViews();
+  $("viewSel").value = v.id; $("btnDelView").disabled = false; toast("Вид сохранён");
+}
+function applyView(id) {
+  const v = S.views.find((x) => x.id === id); if (!v) return;
+  styleFilter = v.style || "all"; dayFilter = v.day || null;
+  $("search").value = v.search || ""; S.sort = v.sort || "date";
+  save(); render();
+}
+
+/* ---------- установка / иконка ---------- */
+function standalone() { return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; }
+function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+function makeAppleIcon() {
+  try {
+    const c = document.createElement("canvas"); c.width = c.height = 180;
+    const x = c.getContext("2d");
+    const g = x.createLinearGradient(0, 0, 180, 180); g.addColorStop(0, "#0A1A2F"); g.addColorStop(1, "#123A5C");
+    x.fillStyle = g; x.fillRect(0, 0, 180, 180);
+    const i = x.createLinearGradient(0, 180, 180, 0); i.addColorStop(0, "#38BDF8"); i.addColorStop(1, "#E0F2FE");
+    x.fillStyle = i;
+    x.beginPath(); x.moveTo(34, 130); x.lineTo(140, 52); x.lineTo(149, 63); x.lineTo(43, 141); x.closePath(); x.fill();
+    x.fillStyle = "#E0F2FE";
+    x.beginPath(); x.moveTo(53, 105); x.lineTo(80, 86); x.lineTo(92, 96); x.lineTo(65, 115); x.closePath(); x.fill();
+    x.beginPath(); x.arc(112, 69, 11, 0, Math.PI * 2); x.fill();
+    x.fillStyle = "#5EEAD4";
+    x.beginPath(); x.moveTo(131, 41); x.lineTo(138, 53); x.lineTo(124, 53); x.closePath(); x.fill();
+    $("appleIcon").href = c.toDataURL("image/png");
+  } catch (e) {}
+}
+function openModal(id) { $(id).classList.add("open"); $(id).setAttribute("aria-hidden", "false"); }
+function closeModal(id) { $(id).classList.remove("open"); $(id).setAttribute("aria-hidden", "true"); }
+
+/* ---------- события ---------- */
+function bind() {
+  $("soundBtn").onclick = () => { S.sound = !S.sound; save(); render(); if (S.sound) beep(660, 0.07); };
+  $("btnAdd").onclick = () => openDrawer(null);
+  $("closeDrawer").onclick = closeDrawer;
+  $("drawer").onclick = (e) => { if (e.target === $("drawer")) closeDrawer(); };
+  $("btnSave").onclick = saveForm;
+  $("btnDelete").onclick = () => { if (editingId) { const id = editingId; closeDrawer(); removeLogs([id]); } };
+  $("fFeeling").oninput = feelLabel;
+  $("fStyle").onclick = (e) => { const b = e.target.closest("button[data-s]"); if (b) setStyle(b.dataset.s); };
+
+  $("calPrev").onclick = () => { cal.m--; if (cal.m < 1) { cal.m = 12; cal.y--; } renderCal(); };
+  $("calNext").onclick = () => { cal.m++; if (cal.m > 12) { cal.m = 1; cal.y++; } renderCal(); };
+  $("btnShowAll").onclick = () => { dayFilter = null; render(); };
+
+  $("chips").onclick = (e) => { const c = e.target.closest(".chip"); if (!c) return; styleFilter = c.dataset.f; selected.clear(); render(); };
+  $("search").oninput = renderList;
+  $("sortSel").onchange = () => { S.sort = $("sortSel").value; save(); render(); };
+  $("btnSelect").onclick = () => { selectMode = !selectMode; selected.clear(); render(); };
+  $("bulkCancel").onclick = () => { selectMode = false; selected.clear(); render(); };
+  $("bulkDelete").onclick = () => removeLogs([...selected]);
+  $("btnSaveView").onclick = saveView;
+  $("btnDelView").onclick = () => { const id = $("viewSel").value; if (!id) return; S.views = S.views.filter((v) => v.id !== id); save(); renderViews(); toast("Вид удалён"); };
+  $("viewSel").onchange = () => { $("btnDelView").disabled = !$("viewSel").value; if ($("viewSel").value) applyView($("viewSel").value); };
+  $("btnClearDemo").onclick = () => removeLogs(S.logs.filter((l) => l.demo).map((l) => l.id));
+
+  $("autoStyle").onchange = () => { S.autoStyle = $("autoStyle").value; save(); };
+  $("autoCheck").onchange = () => { S.autoCheck = $("autoCheck").checked; save(); if (!S.autoCheck) $("clipBanner").hidden = true; };
+  $("btnClip").onclick = fromClipboard;
+  $("clipBannerBtn").onclick = fromClipboard;
+  $("btnSetup").onclick = () => { renderAuto(); openModal("setupModal"); };
+  $("closeSetup").onclick = () => closeModal("setupModal");
+  $("closeSetup2").onclick = () => closeModal("setupModal");
+  $("setupModal").onclick = (e) => { if (e.target === $("setupModal")) closeModal("setupModal"); };
+  $("copyTpl").onclick = () => copyText("ДАТА|КМ|МИН|" + S.autoStyle);
+  $("copyUrl").onclick = () => copyText(baseUrl() + "#add=");
+
+  $("btnExport").onclick = () => {
+    const blob = new Blob([JSON.stringify({ app: "skyjournal", version: 2, logs: S.logs, views: S.views }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "skyjournal-data.json"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1200); toast("Файл выгружен");
+  };
+  $("btnImport").onclick = () => $("importInput").click();
+  $("importInput").onchange = (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const p = JSON.parse(r.result);
+        if (!Array.isArray(p.logs)) return toast("В файле нет записей");
+        const map = new Map(S.logs.map((l) => [l.id, l]));
+        p.logs.forEach((l) => { if (l && l.id && l.date) map.set(l.id, l); });
+        S.logs = [...map.values()];
+        if (Array.isArray(p.views)) S.views = p.views;
+        save(); render(); toast(`Загружено записей: ${S.logs.length}`); beep(820, 0.08);
+      } catch (err) { toast("Не удалось прочитать файл"); }
+    };
+    r.readAsText(f); e.target.value = "";
+  };
+
+  $("btnGpx").onclick = () => $("gpxInput").click();
+  $("gpxInput").onchange = (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const g = parseGpx(r.result);
+        openDrawer(null, { date: g.date, km: g.km, min: g.min, notes: `Импорт GPX: ${f.name}` });
+        toast(`GPX: ${nf(g.km, 2)} км${g.min ? ` · ${g.min} мин` : ""}`); beep(760, 0.08);
+      } catch (err) { toast("Не нашёл точки маршрута в этом файле"); }
+    };
+    r.readAsText(f); e.target.value = "";
+  };
+
+  $("undoBtn").onclick = () => { if (undoFn) undoFn(); $("snack").hidden = true; undoFn = null; };
+  $("dismissBanner").onclick = () => { $("iosBanner").hidden = true; };
+  $("closeInstall").onclick = () => closeModal("installModal");
+  $("installModal").onclick = (e) => { if (e.target === $("installModal")) closeModal("installModal"); };
+  $("installBtn").onclick = async () => {
+    if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; return; }
+    openModal("installModal");
+  };
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; });
+  window.addEventListener("hashchange", handleUrlImport);
+  window.addEventListener("focus", () => { if (S.autoCheck) $("clipBanner").hidden = false; });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && S.autoCheck) $("clipBanner").hidden = false; });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { closeDrawer(); closeModal("installModal"); closeModal("setupModal"); }
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && $("drawer").classList.contains("open")) saveForm();
+  });
+}
+
+function init() {
+  makeAppleIcon();
+  if (standalone()) { $("installBtn").hidden = true; $("iosBanner").hidden = true; }
+  else if (isIOS()) $("iosBanner").hidden = false;
+  bind(); render(); handleUrlImport();
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+}
+init();
+})();
+</script>
+</body>
+</html>
