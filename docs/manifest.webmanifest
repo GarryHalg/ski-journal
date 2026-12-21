@@ -1,0 +1,16 @@
+{
+  "name": "СкайЖурнал — лыжный дневник",
+  "short_name": "СкайЖурнал",
+  "description": "Лыжные тренировки: дистанция, время, календарь, серия дней и статистика сезона.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0A1A2F",
+  "theme_color": "#0A1A2F",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
